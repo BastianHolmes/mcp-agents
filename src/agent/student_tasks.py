@@ -69,26 +69,26 @@ async def generate_tests_with_llm(
 ## Testing Rules and Documentation (from RAG)
 {rag_text}
 
+## CRITICAL: Read the source code carefully. Here is the exact behavior:
+- `order_id`: required, non-empty string, **minimum 6 characters** (len >= 6). Use "ORD-001" or "123456" for valid orders.
+- `items`: required, non-empty. Can be list[dict] or dict[sku->qty] (both normalized).
+- Each item: `sku` (non-empty string), `qty` (int > 0).
+- `currency`: optional. If present, must be 3-letter alphabetic string. **Valid currencies like "usd" are accepted and normalized to uppercase "USD"** — they do NOT produce errors. Only non-3-letter or non-alpha strings (e.g., "US", "123", "ABCD") produce errors.
+- `customer_email`: optional. Validated with regex `^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$`. "user@example.com" is valid. "not_an_email" is invalid.
+- Errors are returned **sorted by (field, code, message)** for stable comparison.
+- When testing a specific field error, make sure ALL other fields are valid so you only get the expected error.
+
 ## Requirements
 1. Use `pytest` and `pytest.mark.parametrize` where appropriate.
-2. Import the class as: `from build.order_validator import OrderValidator, ValidationError`
-3. Cover:
-   - Happy path (valid order returns empty list)
-   - Missing/invalid order_id (required, non-empty string, length >= 6)
-   - Missing/empty items
-   - Invalid item fields (sku, qty)
-   - Currency validation (3-letter alphabetic, normalized to uppercase)
-   - Email validation (regex-based)
-   - Type errors (non-dict order, non-dict items)
-   - Edge cases: qty=0, empty string sku, short order_id
-4. Tests must be deterministic — errors are sorted by (field, code, message).
+2. Import as: `from build.order_validator import OrderValidator, ValidationError`
+3. Cover: happy path, order_id errors, items errors, item field errors, currency, email, type errors, edge cases.
+4. **Each test case must have ALL required fields valid except the one being tested.**
 5. Return ONLY valid Python code. No markdown fences, no explanations.
-6. Each test function should have a clear descriptive name.
 """
 
     response = await asyncio.to_thread(
         client.chat.completions.create,
-        model="kimi-k2-thinking",
+        model="moonshot-v1-auto",
         messages=[
             {"role": "system", "content": "You are a Python test engineer. Output ONLY valid Python code, no markdown."},
             {"role": "user", "content": prompt},
