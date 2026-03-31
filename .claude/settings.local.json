@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:platform.moonshot.ai)",
+      "Bash(pip install:*)",
+      "Bash(python -m src.agent.orchestrator_with_student_calls)",
+      "Bash(python -c \":*)",
+      "Bash(python -c \"import sys; print\\(sys.executable\\)\")",
+      "Bash(python:*)",
+      "Bash(PYTHONPATH=. python -m pytest tests/test_order_validator.py -v)"
+    ]
+  }
+}
